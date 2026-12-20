@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {generateName: incident-graph-}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: workflow
+          image: incident-graph:v2
+          imagePullPolicy: Never
+          env:
+            - name: AGENTLAB_ENDPOINT
+              value: http://collector:8000
+            - name: DB_PASS
+              valueFrom: {secretKeyRef: {name: demo-db, key: password}}
+            - name: DATABASE_URL
+              value: postgresql://postgres:$(DB_PASS)@vector-db:5432/postgres
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 384Mi}

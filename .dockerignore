@@ -10,3 +10,5 @@ apps/web/dist
 docs
 .github
 .claude
+
+**/.kubeconfig*

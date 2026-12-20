@@ -18,6 +18,10 @@ Gemini / Ollama providers.
 
 </div>
 
+## LangGraph incident triage
+
+[Run the Kubernetes demo](examples/incident_graph/README.md) to trace a LangChain Core retrieval tool and conditional LangGraph workflow against pgvector. Six synthetic incidents produced three suggestions, three review decisions and 36 verified AgentLab events.
+
 ---
 
 ## AgentLab Runtime v1
