@@ -42,3 +42,22 @@ This is a disposable local deployment. The collector uses local development auth
 ~~~sh
 kind delete cluster --name agentlab-v2 --kubeconfig "$PWD/examples/incident_graph/.kubeconfig"
 ~~~
+
+## Local Bedrock contract and Pinecone comparison
+
+[Comparison script](local_parity/compare.py) · [Six recorded cases](local_parity/results.jsonl)
+
+I tested the Bedrock Runtime invoke_model request and response handling with boto3 and botocore Stubber. The stub receives three runbook and six incident requests and returns deterministic word-presence vectors padded to 256 dimensions. A loopback endpoint and dummy credentials keep this test offline. This does not establish Titan embedding quality or validate AWS account permissions.
+
+A local Pinecone index emulator and PostgreSQL with pgvector ran in separate disposable containers. For five nonzero queries, the two highest cosine scores agreed within 0.00001. The unknown query produced a zero vector and bypassed retrieval on both paths. All six routing decisions matched. This exercises local retrieval and the existing routing function independently of the collector. It does not measure hosted performance.
+
+From the repository root with Docker running, use Python 3.12 and the following commands.
+
+~~~sh
+python3.12 -m venv .venv
+.venv/bin/pip install -r examples/incident_graph/requirements.txt ./packages/sdk-python boto3==1.42.30
+.venv/bin/python -m unittest discover examples/incident_graph
+sh examples/incident_graph/local_parity/run.sh
+~~~
+
+The script uses random loopback ports and cleans up its own containers on exit. The pinned Pinecone image uses linux/amd64, so Apple Silicon requires Docker's x86 emulation. No cloud keys are required.

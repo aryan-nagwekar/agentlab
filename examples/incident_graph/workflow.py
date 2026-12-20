@@ -51,16 +51,19 @@ def route(state):
     return "suggest"
 
 
+def search(db,issue):
+    v = vector(issue)
+    if not v.any():
+        return []
+    return db.execute("""SELECT id, advice, 1-(embedding <=> %s) AS similarity
+                         FROM demo_incidents ORDER BY similarity DESC,id LIMIT 2""",
+                      (v,)).fetchall()
+
 def graph(db):
     @tool
     def lookup(issue: str) -> list:
         """Find the two nearest incidents by cosine distance."""
-        v = vector(issue)
-        if not v.any():
-            return []
-        return db.execute("""SELECT id, advice, 1-(embedding <=> %s) AS similarity
-                             FROM demo_incidents ORDER BY similarity DESC,id LIMIT 2""",
-                          (v,)).fetchall()
+        return search(db,issue)
 
     @trace_agent(name="Retrieve")
     def retrieve(state: State):
@@ -84,17 +87,19 @@ def graph(db):
     return flow.compile()
 
 
+CASES = [("database pool timeout","pool"),("worker queue backlog","queue"),
+             ("TLS certificate expired","cert"),("printer offline",None),
+             ("pool",None),("database connection pool timeout queue backlog worker lag",None)]
+
+
 def main():
     endpoint = os.environ["AGENTLAB_ENDPOINT"]
     client = AgentLabClient(project_id="incident-demo",endpoint=endpoint)
-    cases = [("database pool timeout","pool"),("worker queue backlog","queue"),
-             ("TLS certificate expired","cert"),("printer offline",None),
-             ("pool",None),("database connection pool timeout queue backlog worker lag",None)]
     try:
         with psycopg.connect(os.environ["DATABASE_URL"],autocommit=True) as db:
             seed(db)
             flow = graph(db)
-            for issue,key in cases:
+            for issue,key in CASES:
                 with client.run(name=issue) as run:
                     result = flow.invoke({"issue":issue})
                     assert result["decision"] == ("suggest" if key else "review")

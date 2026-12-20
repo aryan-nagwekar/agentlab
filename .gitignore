@@ -37,3 +37,5 @@ agentlab.db
 
 # Workspace file sandboxes (v1.2 runtime; user project files, never committed)
 .agentlab-workspaces/
+
+/packages/sdk-python/build/

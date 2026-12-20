@@ -1,0 +1,6 @@
+{"issue": "database pool timeout", "decision": "suggest", "match": "pool", "pg_scores": [0.7745966692414834, 0.0], "pinecone_scores": [0.7745967, 0.0]}
+{"issue": "worker queue backlog", "decision": "suggest", "match": "queue", "pg_scores": [0.7745966692414834, 0.0], "pinecone_scores": [0.7745967, 0.0]}
+{"issue": "TLS certificate expired", "decision": "suggest", "match": "cert", "pg_scores": [0.8660254037844387, 0.0], "pinecone_scores": [0.86602545, 0.0]}
+{"issue": "printer offline", "decision": "review", "match": null, "pg_scores": [], "pinecone_scores": []}
+{"issue": "pool", "decision": "review", "match": null, "pg_scores": [0.44721359549995787, 0.0], "pinecone_scores": [0.4472136, 0.0]}
+{"issue": "database connection pool timeout queue backlog worker lag", "decision": "review", "match": null, "pg_scores": [0.6324555320336759, 0.6324555320336759], "pinecone_scores": [0.6324555, 0.6324555]}
